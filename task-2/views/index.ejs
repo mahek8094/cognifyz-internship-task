@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Task 2 - Validation & Storage</title>
+</head>
+<body style="margin: 0; padding: 30px 16px; min-height: 100vh; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #0f172a 100%); color: #f8fafc; display: flex; justify-content: center; align-items: flex-start; box-sizing: border-box;">
+
+  <div style="width: 100%; max-width: 480px; background: rgba(30, 41, 59, 0.85); backdrop-filter: blur(14px); border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 20px; padding: 34px 30px; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.55); box-sizing: border-box;">
+
+    <span style="display: inline-block; font-size: 11px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; color: #a5b4fc; background: rgba(99, 102, 241, 0.15); border: 1px solid rgba(99, 102, 241, 0.35); padding: 5px 12px; border-radius: 999px; margin-bottom: 14px;">
+      Cognifyz • Task 2
+    </span>
+
+    <h1 style="margin: 0 0 6px 0; font-size: 25px; font-weight: 700; letter-spacing: -0.5px;">
+      Candidate Enrollment
+    </h1>
+    <p style="margin: 0 0 24px 0; font-size: 14px; color: #94a3b8;">
+      Inline styles, client &amp; server validation with temporary storage.
+    </p>
+
+    <% if (error) { %>
+      <div style="margin-bottom: 18px; padding: 12px 14px; font-size: 13px; color: #fca5a5; background: rgba(239, 68, 68, 0.15); border: 1px solid rgba(239, 68, 68, 0.4); border-radius: 10px;">
+        <%= error %>
+      </div>
+    <% } %>
+
+    <div id="clientError" style="display: none; margin-bottom: 18px; padding: 12px 14px; font-size: 13px; color: #fca5a5; background: rgba(239, 68, 68, 0.15); border: 1px solid rgba(239, 68, 68, 0.4); border-radius: 10px;"></div>
+
+    <form action="/submit" method="POST" onsubmit="return validateForm()">
+      <div style="margin-bottom: 16px;">
+        <label for="name" style="display: block; font-size: 13px; font-weight: 500; color: #cbd5e1; margin-bottom: 7px;">Full Name</label>
+        <input type="text" id="name" name="name" value="<%= formData.name || '' %>" placeholder="e.g. Mahek Sharma"
+          style="width: 100%; padding: 12px 14px; font-size: 14px; color: #f8fafc; background: rgba(15, 23, 42, 0.7); border: 1px solid rgba(148, 163, 184, 0.25); border-radius: 10px; outline: none; box-sizing: border-box;">
+      </div>
+
+      <div style="margin-bottom: 16px;">
+        <label for="email" style="display: block; font-size: 13px; font-weight: 500; color: #cbd5e1; margin-bottom: 7px;">Email Address</label>
+        <input type="email" id="email" name="email" value="<%= formData.email || '' %>" placeholder="e.g. mahek@example.com"
+          style="width: 100%; padding: 12px 14px; font-size: 14px; color: #f8fafc; background: rgba(15, 23, 42, 0.7); border: 1px solid rgba(148, 163, 184, 0.25); border-radius: 10px; outline: none; box-sizing: border-box;">
+      </div>
+
+      <div style="display: flex; gap: 12px; margin-bottom: 20px;">
+        <div style="flex: 1;">
+          <label for="age" style="display: block; font-size: 13px; font-weight: 500; color: #cbd5e1; margin-bottom: 7px;">Age</label>
+          <input type="number" id="age" name="age" value="<%= formData.age || '' %>" placeholder="20"
+            style="width: 100%; padding: 12px 14px; font-size: 14px; color: #f8fafc; background: rgba(15, 23, 42, 0.7); border: 1px solid rgba(148, 163, 184, 0.25); border-radius: 10px; outline: none; box-sizing: border-box;">
+        </div>
+
+        <div style="flex: 2;">
+          <label for="course" style="display: block; font-size: 13px; font-weight: 500; color: #cbd5e1; margin-bottom: 7px;">Internship Track</label>
+          <select id="course" name="course"
+            style="width: 100%; padding: 12px 14px; font-size: 14px; color: #f8fafc; background: #0f172a; border: 1px solid rgba(148, 163, 184, 0.25); border-radius: 10px; outline: none; box-sizing: border-box;">
+            <option value="">-- Select Track --</option>
+            <option value="Full Stack" <%= formData.course === 'Full Stack' ? 'selected' : '' %>>Full Stack Development</option>
+            <option value="Frontend" <%= formData.course === 'Frontend' ? 'selected' : '' %>>Frontend Development</option>
+            <option value="Backend" <%= formData.course === 'Backend' ? 'selected' : '' %>>Backend Development</option>
+          </select>
+        </div>
+      </div>
+
+      <button type="submit"
+        style="width: 100%; padding: 13px; font-size: 15px; font-weight: 600; color: #fff; background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%); border: none; border-radius: 10px; cursor: pointer; box-shadow: 0 10px 20px -5px rgba(99, 102, 241, 0.45);">
+        Validate &amp; Save
+      </button>
+    </form>
+
+    <div style="margin-top: 28px; padding-top: 22px; border-top: 1px solid rgba(255, 255, 255, 0.1);">
+      <h3 style="margin: 0 0 12px 0; font-size: 14px; text-transform: uppercase; letter-spacing: 0.7px; color: #a5b4fc;">
+        Saved Entries (<%= submissions.length %>)
+      </h3>
+
+      <% if (submissions.length === 0) { %>
+        <p style="margin: 0; font-size: 13px; color: #64748b;">No validated entries yet. Submit the form above!</p>
+      <% } else { %>
+        <div style="display: flex; flex-direction: column; gap: 10px;">
+          <% submissions.forEach(item => { %>
+            <div style="padding: 12px 14px; background: rgba(15, 23, 42, 0.65); border: 1px solid rgba(148, 163, 184, 0.18); border-radius: 12px;">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
+                <strong style="font-size: 14px; color: #f1f5f9;"><%= item.name %></strong>
+                <span style="font-size: 11px; padding: 3px 9px; border-radius: 999px; background: rgba(16, 185, 129, 0.15); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.3);">
+                  <%= item.course %>
+                </span>
+              </div>
+              <div style="font-size: 12px; color: #94a3b8;">
+                <%= item.email %> • Age: <%= item.age %>
+              </div>
+            </div>
+          <% }) %>
+        </div>
+      <% } %>
+    </div>
+  </div>
+
+  <script>
+    function validateForm() {
+      const name = document.getElementById('name').value.trim();
+      const email = document.getElementById('email').value.trim();
+      const age = Number(document.getElementById('age').value);
+      const course = document.getElementById('course').value;
+      const errBox = document.getElementById('clientError');
+
+      if (name.length < 3) {
+        errBox.innerText = 'Client Validation: Name must be at least 3 characters.';
+        errBox.style.display = 'block';
+        return false;
+      }
+      if (!email.includes('@') || !email.includes('.')) {
+        errBox.innerText = 'Client Validation: Please enter a valid email.';
+        errBox.style.display = 'block';
+        return false;
+      }
+      if (!age || age < 16 || age > 100) {
+        errBox.innerText = 'Client Validation: Age must be between 16 and 100.';
+        errBox.style.display = 'block';
+        return false;
+      }
+      if (!course) {
+        errBox.innerText = 'Client Validation: Please select an internship track.';
+        errBox.style.display = 'block';
+        return false;
+      }
+
+      errBox.style.display = 'none';
+      return true;
+    }
+  </script>
+</body>
+</html>
